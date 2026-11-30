@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vikflyg – flygsimulator (prototyp)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.119.0/Build/Cesium/Widgets/widgets.css">
+<style>
+html,body,#globe{margin:0;height:100%;width:100%;overflow:hidden;background:#111;font:14px/1.4 system-ui,sans-serif;color:#fff}
+.hud{position:fixed;left:12px;top:12px;background:#000a;padding:10px 12px;border-radius:8px;max-width:min(92vw,320px)}
+.hud select,.hud button,.hud input{font:inherit;margin:2px 0;max-width:100%}
+.hud dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:0 10px}.hud dt{opacity:.7}.hud dd{margin:0;font-variant-numeric:tabular-nums}
+.hud small{opacity:.7;display:block;margin-top:6px}
+#note{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#000a;padding:6px 12px;border-radius:8px}
+.cesium-viewer-bottom{display:none}
+</style></head><body>
+<div id="globe"></div>
+<div class="hud">
+ <label>Plats <select id="place"></select></label><br>
+ <button id="throw">Kasta (mellanslag)</button>
+ <dl><dt>Höjd</dt><dd id="alt">–</dd><dt>Fart</dt><dd id="spd">–</dd><dt>Sträcka</dt><dd id="dst">–</dd><dt>Tid</dt><dd id="tim">–</dd></dl>
+ <small>W/S: nos upp/ner · A/D: sväng · mellanslag: kasta igen<br>Utan Cesium ion-nyckel: platt jord med OpenStreetMap.
+ <input id="token" placeholder="Cesium ion-token (valfri)" size="28"> ger terräng och 3D-byggnader.</small>
+</div>
+<div id="note" hidden></div>
+<script>window.CESIUM_BASE_URL='https://cdn.jsdelivr.net/npm/cesium@1.119.0/Build/Cesium/';</script>
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.119.0/Build/Cesium/Cesium.js"></script>
+<script type="module" src="src/flyg.js"></script>
+</body></html>

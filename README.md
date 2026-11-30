@@ -11,13 +11,21 @@ npm start   # serves the site on http://localhost:8000
 
 ES modules need an HTTP server, so opening `index.html` straight from disk won't work. After the first load the service worker caches everything for offline use.
 
+## Flight simulator (prototype)
+
+`flyg.html` throws a paper plane from a landmark (Kaknästornet, Eiffeltornet, Golden Gate, Burj Khalifa) in CesiumJS. W/S pitch, A/D bank, space throws again.
+
+- Without a key: OpenStreetMap imagery on a flat globe.
+- With a free Cesium ion token (paste it in the page or use `?token=...`): world terrain and OSM 3D buildings.
+- `src/flight.js` is the physics (point-mass glider in metres, tested), `src/places.js` the launch spots, `src/flyg.js` the Cesium wiring. The plane is drawn 25x larger than life so it can be seen.
+
 ## Test
 
 ```bash
 npm test
 ```
 
-The tests cover the folding engine (`src/engine.js`): model definition in, per-step paper state out.
+The tests cover the folding engine (`src/engine.js`: model definition in, per-step paper state out) and the flight physics (`src/flight.js`).
 
 ## Layout
 
