@@ -13,7 +13,7 @@ ES modules need an HTTP server, so opening `index.html` straight from disk won't
 
 ## Flight simulator (prototype)
 
-`flyg.html` throws a paper plane from a landmark (Kaknästornet, Eiffeltornet, Golden Gate, Burj Khalifa) in CesiumJS. W/S pitch, A/D bank, space throws again.
+`flyg.html` throws a folded model (Pilen, Glidaren, Nakamura-låset, each with its own flight data in `src/flightModels.js`) from one of seven landmarks in CesiumJS, in three modes: longest distance, longest airtime, or landing in a target circle (`src/score.js`, `target` per place in `src/places.js`). Best scores per place, model and mode are kept in localStorage. W/S pitch, A/D bank, space throws again.
 
 - Without a key: OpenStreetMap imagery on a flat globe.
 - With a free Cesium ion token (paste it in the page or use `?token=...`): world terrain and OSM 3D buildings.

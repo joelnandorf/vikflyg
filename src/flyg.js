@@ -1,6 +1,7 @@
 import { launch, step, DEFAULT_PLANE } from './flight.js';
 import { MODELS } from './models.js';
 import { FLIGHT } from './flightModels.js';
+import { MODES, scoreFlight, targetXY, bestKey, recordBest } from './score.js';
 import { PLACES } from './places.js';
 
 const C = window.Cesium;
@@ -52,13 +53,37 @@ const keys = new Set();
 addEventListener('keydown', e => { keys.add(e.code); if (e.code === 'Space') { e.preventDefault(); throwPlane(); } });
 addEventListener('keyup', e => keys.delete(e.code));
 
-let place = PLACES[0], origin, enu, state, groundAtLaunch = 0, last = performance.now(), acc = 0;
+let mode = MODES[0], scored = false, targetEntities = [], origin,
+  place = PLACES[0], enu, state, groundAtLaunch = 0, last = performance.now(), acc = 0;
 
 PLACES.forEach(p => $('place').add(new Option(p.name, p.id)));
 $('place').addEventListener('change', e => { place = PLACES.find(p => p.id === e.target.value); throwPlane(); });
 MODELS.forEach(m => $('model').add(new Option(`${m.name} – ${m.flies}`, m.id)));
 $('model').addEventListener('change', e => { model = MODELS.find(m => m.id === e.target.value); throwPlane(); });
+MODES.forEach(m => $('mode').add(new Option(m.name, m.id)));
+$('mode').addEventListener('change', e => { mode = MODES.find(m => m.id === e.target.value); throwPlane(); });
 $('throw').addEventListener('click', throwPlane);
+
+// Best scores per place + model + mode, kept in this browser only.
+let bests = {};
+try { bests = JSON.parse(localStorage.getItem('vikflygBest')) || {}; } catch {}
+const saveBests = () => { try { localStorage.setItem('vikflygBest', JSON.stringify(bests)); } catch {} };
+const showBest = () => {
+  const b = bests[bestKey(place.id, model.id, mode.id)];
+  $('best').textContent = b === undefined ? 'inget än' : `${b} ${mode.unit}`;
+};
+
+// Landing circle and a tall marker so the target can be seen from the air.
+function drawTarget() {
+  targetEntities.forEach(e => viewer.entities.remove(e));
+  targetEntities = [];
+  if (mode.id !== 'target') return;
+  const g = targetXY(place.target);
+  const p = C.Matrix4.multiplyByPoint(enu, new C.Cartesian3(g.x, g.y, 0), new C.Cartesian3());
+  const r = place.target.r;
+  targetEntities.push(viewer.entities.add({ position: p, ellipse: { semiMajorAxis: r, semiMinorAxis: r, material: C.Color.RED.withAlpha(0.45), outline: true, outlineColor: C.Color.RED, heightReference: C.HeightReference.CLAMP_TO_GROUND } }));
+  targetEntities.push(viewer.entities.add({ position: p, cylinder: { length: 60, topRadius: 1, bottomRadius: 1, material: C.Color.RED, heightReference: C.HeightReference.CLAMP_TO_GROUND } }));
+}
 
 async function groundAt(lon, lat) {
   try {
@@ -75,6 +100,9 @@ async function throwPlane() {
   plane = { ...DEFAULT_PLANE, ...f.plane };
   state = launch({ z: groundAtLaunch + place.height, speed: f.throw.speed, gamma: f.throw.gamma, psi: C.Math.toRadians(place.psi) });
   $('tip').textContent = model.throw;
+  scored = false;
+  drawTarget(); showBest();
+  $('goal').textContent = mode.hint;
   note('');
 }
 
@@ -94,6 +122,10 @@ function hud() {
   $('spd').textContent = state.v.toFixed(1) + ' m/s';
   $('dst').textContent = Math.hypot(state.x, state.y).toFixed(0) + ' m';
   $('tim').textContent = state.t.toFixed(1) + ' s';
+  if (mode.id === 'target') {
+    const g = targetXY(place.target);
+    $('tgt').textContent = Math.max(0, Math.hypot(g.x - state.x, g.y - state.y) - place.target.r).toFixed(0) + ' m';
+  } else $('tgt').textContent = '–';
 }
 
 async function tick(now) {
@@ -114,7 +146,14 @@ async function tick(now) {
   }
   if (state) {
     render(); hud();
-    if (state.landed) note(`Landade efter ${Math.hypot(state.x, state.y).toFixed(0)} m på ${state.t.toFixed(1)} s. Mellanslag kastar igen.`);
+    if (state.landed && !scored) {
+      scored = true;
+      const res = scoreFlight(mode.id, state, place);
+      const { best, isNew } = recordBest(bests, bestKey(place.id, model.id, mode.id), res.value);
+      if (isNew) saveBests();
+      showBest();
+      note(`${res.hit ? 'Träff! ' : ''}${res.value} ${mode.unit}${isNew ? ' – nytt rekord!' : ` (rekord ${best})`} · landade efter ${Math.hypot(state.x, state.y).toFixed(0)} m på ${state.t.toFixed(1)} s · mellanslag kastar igen`);
+    }
   }
   requestAnimationFrame(tick);
 }
