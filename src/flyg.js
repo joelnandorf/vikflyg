@@ -1,6 +1,7 @@
 import { launch, step, DEFAULT_PLANE } from './flight.js';
 import { MODELS } from './models.js';
 import { FLIGHT } from './flightModels.js';
+import { attachStick } from './controls.js';
 import { MODES, scoreFlight, targetXY, bestKey, recordBest } from './score.js';
 import { PLACES } from './places.js';
 
@@ -27,6 +28,8 @@ const viewer = new C.Viewer('globe', {
   infoBox: false, selectionIndicator: false, requestRenderMode: false,
 });
 viewer.scene.globe.depthTestAgainstTerrain = true;
+// the chase camera is code-driven; stop touch/mouse drags from fighting it
+viewer.scene.screenSpaceCameraController.enableInputs = false;
 if (token) {
   C.createWorldTerrainAsync().then(t => { viewer.terrainProvider = t; }).catch(() => note('Kunde inte ladda terräng (kontrollera token).'));
   C.createOsmBuildingsAsync().then(b => viewer.scene.primitives.add(b)).catch(() => {});
@@ -50,6 +53,16 @@ viewer.entities.add({ position: pos, orientation: ori, box: { dimensions: dim((l
 
 // --- state ---
 const keys = new Set();
+const stick = { roll: 0, pitch: 0 };
+const coarse = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+if (coarse) {
+  $('touch').classList.add('on');
+  document.querySelector('.kbd').hidden = true;
+  attachStick($('stick'), $('knob'), v => { stick.roll = v.roll; stick.pitch = v.pitch; });
+  $('throwBig').addEventListener('click', () => throwPlane());
+}
+// on a narrow screen start with the settings folded so the view stays clear
+if (innerWidth < 700) $('opts').open = false;
 addEventListener('keydown', e => { keys.add(e.code); if (e.code === 'Space') { e.preventDefault(); throwPlane(); } });
 addEventListener('keyup', e => keys.delete(e.code));
 
@@ -130,10 +143,11 @@ function hud() {
 
 async function tick(now) {
   acc += Math.min(0.1, (now - last) / 1000); last = now;
-  const input = {
+  const kb = {
     pitch: (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0),
     roll: (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0),
   };
+  const input = { pitch: Math.max(-1, Math.min(1, kb.pitch + stick.pitch)), roll: Math.max(-1, Math.min(1, kb.roll + stick.roll)) };
   while (state && acc >= DT) {
     // with terrain the ground under the plane is sampled from the globe, otherwise it is flat at 0
     let ground = 0;
