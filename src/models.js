@@ -1,0 +1,45 @@
+import {bis,rot} from './engine.js';
+/* ---------- models ---------- */
+export const V=(line,move,o={})=>({t:'fold',line,move,kind:'v',...o}),M=(line,move,o={})=>({t:'fold',line,move,kind:'m',...o});
+export const mid=[[105,0],[105,297]],cl=[[105,0],[0,105]],cr=[[105,0],[210,105]];
+export const crease={op:V(mid,[50,150],{unfold:true}),t:'Vik papperet på mitten på längden och vik upp det igen.',w:'Mittvecket är linjalen som alla följande vikningar riktas mot.'};
+export const MODELS=[
+ {id:'pilen',name:'Pilen',kanji:'巻一',level:1,levelTxt:'Lätt',flies:'Snabbt och rakt',throw:'Bestämt och rakt fram, i ögonhöjd. Pilen vill ha fart.',
+  steps:[crease,
+  {op:V(cl,[10,10]),t:'Vik det övre vänstra hörnet ner så att överkanten ligger längs mittvecket.',w:'Hörnet ska möta mitten exakt. En millimeter fel här blir en sned nos.'},
+  {op:V(cr,[200,10]),t:'Gör likadant med det högra hörnet.',w:'Nu har papperet en spets, som ett hustak.'},
+  {op:V([[105,0],[0,253.5]],[4,150]),t:'Vik den vänstra sneda kanten in till mittvecket en gång till.',w:'Den andra vikningen samlar papper framtill och flyttar tyngdpunkten mot nosen.'},
+  {op:V([[105,0],[210,253.5]],[206,150]),t:'Upprepa på höger sida.',w:'Dra nageln längs vecken. Skarpa veck ger ett styvare plan.'},
+  {op:V(mid,[50,200],{tag:['L','R'],clear:true}),t:'Vik planet på mitten så att flikarna hamnar på insidan.',w:'Flikarna kläms fast mellan sidorna och planet håller ihop i luften.'},
+  {op:{t:'rot',deg:-90},t:'Vrid planet så att nosen pekar åt vänster och mittvecket ligger nederst.',w:'Det runda tecknet betyder att du vrider papperet på bordet. Ingen vikning.'},
+  {op:V([[0,-140],[297,-140]],[150,-200],{only:'L'}),t:'Vik ner vingen längs en linje ungefär 35 mm ovanför mittvecket, parallellt med det.',w:'Det som blir kvar under vecket är planets kropp. Smal kropp ger stora vingar.'},
+  {op:M([[0,-140],[297,-140]],[150,-200],{only:'R'}),t:'Vik den andra vingen exakt likadant på baksidan.',w:'Bergvikslinjen betyder samma vikning bakåt. Lägg vingarna kant mot kant.'},
+  {op:{t:'open',from:7,c:35,dih:7},t:'Fäll ut vingarna så att de står rakt ut från kroppen, med en lätt V-form uppåt.',w:'V-formen gör planet självrättande: lutar det, får den lägre vingen mer lyft.'}]},
+ {id:'glidaren',name:'Glidaren',kanji:'巻二',level:2,levelTxt:'Medel',flies:'Långsamt och svävande',throw:'Mjukt, med en lugn skjutning framåt och nosen lite nedåt. Kastar du hårt stiger den och tappar farten.',
+  steps:[crease,
+  {op:V(cl,[10,10]),t:'Vik det övre vänstra hörnet ner till mittvecket.',w:'Precis som i Pilen: överkanten ska ligga längs mitten.'},
+  {op:V(cr,[200,10]),t:'Gör likadant med det högra hörnet.',w:'Spetsen du får blir nosens extra vikt i nästa steg.'},
+  {op:V([[0,105],[210,105]],[105,30],{mark:'tip'}),t:'Vik ner spetsen längs linjen där hörnen slutar, så att den pekar nedåt.',w:'Dubbelt papper framtill ger nosen vikt utan att den blir spetsig.'},
+  {op:V(bis([0,105],[105,190]),[3,108]),t:'Vik det vänstra hörnet in så att det möter mittvecket strax ovanför den nedvikta spetsen.',w:'Vecket börjar en bit från mitten, så nosen blir trubbig, ungefär 35 mm bred.'},
+  {op:V(bis([210,105],[105,190]),[207,108]),t:'Gör likadant på höger sida.',w:'Hörnen ska mötas i samma punkt på mittvecket.'},
+  {op:V(mid,[50,200],{tag:['L','R'],clear:true}),t:'Vik planet på mitten så att flikarna hamnar på insidan.',w:'Den trubbiga nosen ska ligga plant och rakt.'},
+  {op:{t:'rot',deg:-90},t:'Vrid planet så att nosen pekar åt vänster.',w:'Mittvecket ligger nederst, som en köl.'},
+  {op:V([[0,-127],[297,-127]],[150,-200],{only:'L'}),t:'Vik ner vingen ungefär 22 mm ovanför mittvecket.',w:'Låg kropp och breda vingar: glidaren bärs av ytan, inte av farten.'},
+  {op:M([[0,-127],[297,-127]],[150,-200],{only:'R'}),t:'Vik den andra vingen likadant på baksidan.',w:'Kontrollera att vingarna är lika breda.'},
+  {op:V([[0,-67],[297,-67]],[150,-50],{only:'L'}),t:'Vik upp vingspetsen ungefär 2 cm från ytterkanten.',w:'De uppvikta spetsarna, winglets, håller planet rakt när det flyger långsamt.'},
+  {op:M([[0,-67],[297,-67]],[150,-50],{only:'R'}),t:'Gör samma sak med den andra vingspetsen.',w:'Spetsarna ska vara lika höga på båda sidor.'},
+  {op:{t:'open',from:8,c:22,sw:60,dih:3},t:'Fäll ut vingarna plant och res vingspetsarna rakt upp.',w:'Vingarna ska ligga nästan plant. För mycket V-form gör glidaren vinglig.'}]},
+ {id:'nakamura',name:'Nakamura-låset',kanji:'巻三',level:3,levelTxt:'Svårare',flies:'Långt och stabilt',throw:'Medelhårt och rakt fram, nosen lätt uppåt. Låset gör att planet håller formen kast efter kast.',
+  steps:[crease,
+  {op:V(cl,[10,10]),t:'Vik det övre vänstra hörnet ner till mittvecket.',w:'Samma start som Pilen. Var extra noga, låset kräver precision.'},
+  {op:V(cr,[200,10]),t:'Gör likadant med det högra hörnet.',w:'Kontrollera att spetsen hamnar mitt på mittvecket.'},
+  {op:V([[0,136],[210,136]],[105,40],{mark:'tip'}),t:'Vik ner spetsen så att den hamnar ungefär 25 mm ovanför nederkanten.',w:'Det här är låsfliken. Den ska vara lång nog att sticka fram förbi nästa vikning.'},
+  {op:V(bis([0,136],[105,198]),[3,140]),t:'Vik det vänstra hörnet in så att det möter mittvecket ungefär två tredjedelar ner på papperet.',w:'Den lilla spetsen från förra steget ska synas nedanför hörnen.'},
+  {op:V(bis([210,136],[105,198]),[207,140]),t:'Gör likadant på höger sida.',w:'Hörnen möts i en punkt, med spetsen synlig under.'},
+  {op:V([[0,210],[210,210]],[105,250],{only:{p:'tip'}}),t:'Vik upp den lilla spetsen över de två hörnen.',w:'Spetsen håller fast hörnen. Det är det här låset som gett modellen dess namn.'},
+  {op:M(mid,[50,200],{tag:['L','R'],clear:true}),t:'Vik planet på mitten bakåt, så att låset hamnar på utsidan.',w:'Bakåt betyder bergvik: papperet viks bort från dig.'},
+  {op:{t:'rot',deg:-90},t:'Vrid planet så att nosen pekar åt vänster.',w:'Mittvecket ligger nederst.'},
+  {op:V([[0,-135],[297,-135]],[150,-200],{only:'R'}),t:'Vik ner vingen ungefär 30 mm ovanför mittvecket.',w:'Kanten ska löpa parallellt med kroppen hela vägen.'},
+  {op:M([[0,-135],[297,-135]],[150,-200],{only:'L'}),t:'Vik den andra vingen likadant på baksidan.',w:'Lägg vingarna kant mot kant innan du pressar vecket.'},
+  {op:{t:'open',from:9,c:30,dih:6},t:'Fäll ut vingarna rakt ut, med en svag V-form.',w:'Ett Nakamura-plan flyger bäst med vingarna nästan plana och skarpa veck.'}]}];
+
