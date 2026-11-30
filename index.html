@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vikflyg</title>
+<meta name="description" content="Vik ett pappersflygplan som flyger. Tre modeller på ett A4, ritade som i en origamibok.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;600;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="rail band">
+ <div class="wrap">
+  <a class="mark" href="#top">Vikflyg <span>紙飛行機</span></a>
+  <nav aria-label="Avsnitt">
+   <a href="#diagram">Diagrammen</a><a href="#pilen">Pilen</a><a href="#glidaren">Glidaren</a><a href="#nakamura">Nakamura-låset</a><a href="#flygtips">Flygtips</a><a href="#ursprung">Ursprung</a>
+  </nav>
+ </div>
+</header>
+
+<section class="cover band" id="top">
+ <div class="binding" aria-hidden="true"><i style="top:0"></i><i style="top:33.3%"></i><i style="top:66.6%"></i><i style="top:100%"></i></div>
+ <div class="wrap cover-grid">
+  <div class="slip" aria-hidden="true"><b>紙飛行機</b><small>Vikflyg</small></div>
+  <div>
+   <h1>Vik ett pappersflygplan som flyger</h1>
+   <p class="lede">Tre modeller på ett vanligt A4, från den snabba Pilen till det låsta Nakamura-planet. Varje steg är ritat som i en origamibok och viks framför dig, så att du ser exakt vart papperet ska.</p>
+   <ol class="toc" id="toc"></ol>
+   <div class="actions">
+    <a class="go" href="#pilen">Börja med Pilen <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10h11M11 5l5 5-5 5"/></svg></a>
+    <a class="ghost" href="#diagram">Lär dig läsa diagrammen först</a>
+   </div>
+  </div>
+  <figure class="cover-plate" style="margin:0" aria-label="Pilen viks steg för steg">
+   <div class="in">
+    <div class="plate-head"><b>巻一&ensp;Pilen</b><span id="coverCount">Steg 1 av 10</span></div>
+    <div class="fig" id="coverFig"></div>
+    <figcaption class="plate-cap" id="coverCap"></figcaption>
+   </div>
+  </figure>
+ </div>
+</section>
+
+<main class="band">
+ <section class="sheet" id="diagram" aria-labelledby="diagram-h">
+  <div class="in">
+   <h2 id="diagram-h">Så läser du diagrammen</h2>
+   <p class="sub">Origamiböcker världen över använder samma tecken, ett system som Akira Yoshizawa skapade på 1950-talet. Lär dig de fem här, så kan du följa alla tre modellerna och i stort sett vilken vikbok som helst.</p>
+   <div class="marks" id="marks"></div>
+  </div>
+ </section>
+
+ <div id="models"></div>
+
+ <section class="sheet" id="flygtips" aria-labelledby="tips-h">
+  <div class="in">
+   <h2 id="tips-h">När planet inte flyger som det ska</h2>
+   <p class="sub">Nästan alla fel rättas med bakkanten på vingarna. Böj den en till två millimeter i taget och provkasta mellan varje ändring.</p>
+   <div class="fix">
+    <div style="overflow-x:auto">
+     <table class="stack">
+      <thead><tr><th>Planet</th><th>Gör så här</th><th>Varför</th></tr></thead>
+      <tbody id="fixes"></tbody>
+     </table>
+    </div>
+    <figure class="edge" style="margin:0">
+     <svg viewBox="0 0 400 300" role="img" aria-label="Vinge sedd från sidan och ovanifrån med bakkanten böjd uppåt">
+      <g font-family="Noto Sans JP, Noto Sans CJK JP, sans-serif" font-size="14" fill="#1c1b1f">
+       <text x="20" y="30" font-weight="700">Från sidan</text>
+       <path d="M40 92 L250 92" stroke="#1c1b1f" stroke-width="5" stroke-linecap="round"/>
+       <path d="M250 92 L300 70" stroke="#c4183f" stroke-width="5" stroke-linecap="round"/>
+       <path d="M250 92 L302 92" stroke="#1c1b1f" stroke-width="1.2" stroke-dasharray="5 4"/>
+       <text x="40" y="128">nos</text><text x="256" y="128">bakkant</text>
+       <path d="M80 60 q-18 -4 -26 -24" fill="none" stroke="#c4183f" stroke-width="2"/><path d="M50 32 l2 12 l9 -7z" fill="#c4183f"/>
+       <text x="92" y="58">nosen lyfter</text>
+       <text x="20" y="176" font-weight="700">Ovanifrån</text>
+       <path d="M60 262 L200 196 L340 262 L200 238Z" fill="#2c4a8c" stroke="#1c1b1f" stroke-width="1.5"/>
+       <path d="M200 196 L200 262" stroke="#1c1b1f" stroke-width="2"/>
+       <path d="M276 250 L340 262 L322 244Z" fill="#c4183f" stroke="#1c1b1f" stroke-width="1"/>
+       <text x="268" y="288">höger bakkant upp</text>
+       <text x="40" y="288">svänger höger</text>
+      </g>
+     </svg>
+     <p>Bakkant upp på båda vingarna lyfter nosen. Bakkant upp på bara en vinge sänker den vingen, och planet svänger åt det hållet.</p>
+    </figure>
+   </div>
+  </div>
+ </section>
+
+ <section class="sheet" id="ursprung" aria-labelledby="orig-h">
+  <div class="in">
+   <h2 id="orig-h">Var konsten kommer ifrån</h2>
+   <p class="sub">Ordet origami betyder helt enkelt vika (ori) papper (kami). Under Edoperioden kallades konsten orikata, och den växte fram ur ceremonier långt innan någon vek något för att kasta det.</p>
+   <div class="origin">
+    <ol class="time" id="time"></ol>
+    <div class="prose">
+     <h3>Varför sidan ser ut som en bok</h3>
+     <p>Sidan är satt som en tryckt japansk bok från Edoperioden, samma sorts bok som Hiden Senbazuru Orikata. Varje uppslag trycktes från en träskuren stock med en ram, kyōkaku, och en smal mittremsa, hashira, där bokens titel och sidnummer stod.</p>
+     <p>Det svarta fiskstjärtsmärket, gyobi, satt i mittremsan och visade var arket skulle vikas när boken bands. Varje sida i en sådan bok är alltså själv ett vikt papper. Arken hölls sedan ihop av en tråd genom fyra hål i ryggen.</p>
+     <p>Här bär mittremsan modellens namn och vilket steg du är på, och tråden löper längs omslagets vänstra kant högst upp på sidan.</p>
+     <figure class="parts" style="margin-top:22px">
+      <svg viewBox="0 0 400 210" role="img" aria-label="Ett uppslag med ram, mittremsa och fiskstjärtsmärke utmärkta">
+       <rect x="40" y="20" width="320" height="160" fill="#fdfdfb" stroke="#1c1b1f" stroke-width="3"/>
+       <rect x="47" y="27" width="306" height="146" fill="none" stroke="#1c1b1f"/>
+       <rect x="188" y="27" width="24" height="146" fill="#f6f7f4" stroke="#1c1b1f"/>
+       <path d="M188 40 h24 v14 l-12 -8 l-12 8z" fill="#1c1b1f"/>
+       <g stroke="#9aa3b5" stroke-width="2"><path d="M64 52h104M64 66h96M64 80h104M64 94h80M232 52h104M232 66h96M232 80h104M232 94h88"/></g>
+       <g font-family="Noto Sans JP, Noto Sans CJK JP, sans-serif" font-size="13" fill="#1c1b1f">
+        <path d="M200 60 L250 132" stroke="#4a4b55" stroke-width="1.5"/><text x="254" y="146">gyobi, vikmärket</text>
+        <path d="M206 160 L206 196" stroke="#4a4b55" stroke-width="1.5"/><text x="214" y="200">hashira, mittremsan</text>
+        <path d="M44 150 L22 196" stroke="#4a4b55" stroke-width="1.5"/><text x="26" y="200">kyōkaku, ramen</text>
+       </g>
+      </svg>
+     </figure>
+    </div>
+   </div>
+  </div>
+ </section>
+</main>
+
+<footer class="close band">
+ <div class="wrap">
+  <div>
+   <h2>Vill du vika vid bordet utan skärm?</h2>
+   <p>Tryck på <b>Visa alla steg på ett ark</b> under en modell, så ligger hela vikningen samlad som i en bok. Öppnar du sidan i en egen flik och skriver ut med <kbd>Ctrl</kbd> + <kbd>P</kbd> (<kbd>⌘</kbd> + <kbd>P</kbd> på Mac) blir det ett A4 per modell, utan omslag och tips.</p>
+  </div>
+  <p class="src">Diagrammen är ritade för A4, 210 × 297 mm. Historiken bygger på <a href="https://en.wikipedia.org/wiki/History_of_origami">History of origami</a> och <a href="https://en.wikipedia.org/wiki/Yoshizawa%E2%80%93Randlett_system">Yoshizawa–Randlett system</a> på Wikipedia.</p>
+ </div>
+</footer>
+<script type="module" src="src/main.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body></html>
