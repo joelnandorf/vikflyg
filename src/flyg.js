@@ -1,6 +1,7 @@
 import { launch, step, DEFAULT_PLANE } from './flight.js';
 import { MODELS } from './models.js';
 import { FLIGHT } from './flightModels.js';
+import { airframe, triangulate, shade } from './airframe.js';
 import { attachStick } from './controls.js';
 import { MODES, scoreFlight, targetXY, bestKey, recordBest } from './score.js';
 import { PLACES } from './places.js';
@@ -37,19 +38,56 @@ if (token) {
 
 function note(msg) { const n = $('note'); n.textContent = msg; n.hidden = !msg; }
 
-// --- plane drawn as two boxes (wing + keel) at VISUAL_SCALE ---
-// CallbackProperty (not Constant) so Cesium treats the boxes as dynamic and moves them every
-// frame instead of rebuilding their geometry in a worker on each position change.
-let curPos = C.Cartesian3.ZERO, curOri = C.Quaternion.IDENTITY;
-const pos = new C.CallbackProperty(() => curPos, false);
-const ori = new C.CallbackProperty(() => curOri, false);
+// --- the folded model, drawn as real polygons from engine.js (see airframe.js) ---
 let model = MODELS[0], plane = DEFAULT_PLANE;
-const dim = f => new C.CallbackProperty(() => { const { length, span, keel } = FLIGHT[model.id].shape; return f(length, span, keel); }, false);
-const box = (x, y, z) => new C.Cartesian3(x * VISUAL_SCALE, y * VISUAL_SCALE, z * VISUAL_SCALE);
 const s = VISUAL_SCALE;
-const mat = C.Color.WHITE;
-viewer.entities.add({ position: pos, orientation: ori, box: { dimensions: dim((l, w) => box(l, w, 0.006)), material: mat, outline: true, outlineColor: C.Color.GRAY } });
-viewer.entities.add({ position: pos, orientation: ori, box: { dimensions: dim((l, w, k) => box(l, 0.006, k)), material: C.Color.ORANGE } });
+const LIGHT = (() => { const v = [-0.4, -0.3, 0.85], n = Math.hypot(...v); return v.map(c => c / n); })();   // east, north, up
+const PAPER = C.Color.fromCssColorString('#f6f7fb'), SHADOW = C.Color.fromCssColorString('#6f7a94');
+let frame = null;   // { id, primitive, polys }
+
+function buildPlane() {
+  if (frame?.id === model.id) return;
+  if (frame) viewer.scene.primitives.remove(frame.primitive);
+  const { polys } = airframe(model);
+  const instances = polys.map((poly, i) => {
+    const { positions, indices } = triangulate(poly.pts);
+    const values = new Float64Array(positions);
+    return new C.GeometryInstance({
+      id: i,
+      geometry: new C.Geometry({
+        attributes: { position: new C.GeometryAttribute({ componentDatatype: C.ComponentDatatype.DOUBLE, componentsPerAttribute: 3, values }) },
+        indices: new Uint16Array(indices),
+        primitiveType: C.PrimitiveType.TRIANGLES,
+        boundingSphere: C.BoundingSphere.fromVertices(Array.from(values)),
+      }),
+      attributes: { color: C.ColorGeometryInstanceAttribute.fromColor(PAPER) },
+    });
+  });
+  const primitive = viewer.scene.primitives.add(new C.Primitive({
+    geometryInstances: instances,
+    appearance: new C.PerInstanceColorAppearance({ flat: true, translucent: false, closed: false }),
+    asynchronous: false,
+    allowPicking: false,
+  }));
+  frame = { id: model.id, primitive, polys };
+}
+
+const scratchColor = new C.Color();
+function placePlane(p, hpr) {
+  buildPlane();
+  const m = C.Transforms.headingPitchRollToFixedFrame(p, hpr);
+  C.Matrix4.multiplyByUniformScale(m, s, m);
+  frame.primitive.modelMatrix = m;
+  // shade each polygon from its orientation under a fixed light, so banking and pitching show
+  const q = C.Quaternion.fromHeadingPitchRoll(hpr), R = C.Matrix3.fromQuaternion(q);
+  frame.polys.forEach((poly, i) => {
+    const attrs = frame.primitive.getGeometryInstanceAttributes(i);
+    if (!attrs) return;                       // primitive not ready on the very first frame
+    const n = C.Matrix3.multiplyByVector(R, new C.Cartesian3(...poly.normal), new C.Cartesian3());
+    const lit = (shade([n.x, n.y, n.z], LIGHT) - 0.4) / 0.6;
+    attrs.color = C.ColorGeometryInstanceAttribute.toValue(C.Color.lerp(SHADOW, PAPER, lit, scratchColor));
+  });
+}
 
 // --- state ---
 const keys = new Set();
@@ -123,9 +161,8 @@ function toWorld(st) { return C.Matrix4.multiplyByPoint(enu, new C.Cartesian3(st
 
 function render() {
   const p = toWorld(state);
-  curPos = p;
   const hpr = new C.HeadingPitchRoll(C.Math.PI_OVER_TWO - state.psi, state.gamma, state.bank);
-  curOri = C.Transforms.headingPitchRollQuaternion(p, hpr);
+  placePlane(p, hpr);
   // chase camera: behind the plane, slightly above, looking along its heading
   viewer.camera.lookAt(p, new C.HeadingPitchRange(state.psi, -0.25, 1.2 * s));
 }

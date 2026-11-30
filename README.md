@@ -17,6 +17,7 @@ ES modules need an HTTP server, so opening `index.html` straight from disk won't
 
 - Without a key: OpenStreetMap imagery on a flat globe.
 - With a free Cesium ion token (paste it in the page or use `?token=...`): world terrain and OSM 3D buildings.
+- The plane is drawn from the folded model itself: `src/airframe.js` turns the opened solid from `engine.js` into polygons (metres, nose at +x), and `src/flyg.js` renders them as a Cesium primitive shaded under a fixed light.
 - `src/flight.js` is the physics (point-mass glider in metres, tested), `src/places.js` the launch spots, `src/flyg.js` the Cesium wiring. The plane is drawn 25x larger than life so it can be seen.
 
 ## Test
