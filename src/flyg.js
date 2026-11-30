@@ -1,4 +1,6 @@
-import { launch, step } from './flight.js';
+import { launch, step, DEFAULT_PLANE } from './flight.js';
+import { MODELS } from './models.js';
+import { FLIGHT } from './flightModels.js';
 import { PLACES } from './places.js';
 
 const C = window.Cesium;
@@ -37,11 +39,13 @@ function note(msg) { const n = $('note'); n.textContent = msg; n.hidden = !msg; 
 let curPos = C.Cartesian3.ZERO, curOri = C.Quaternion.IDENTITY;
 const pos = new C.CallbackProperty(() => curPos, false);
 const ori = new C.CallbackProperty(() => curOri, false);
-const dim = (x, y, z) => { const d = new C.Cartesian3(x * VISUAL_SCALE, y * VISUAL_SCALE, z * VISUAL_SCALE); return new C.CallbackProperty(() => d, false); };
+let model = MODELS[0], plane = DEFAULT_PLANE;
+const dim = f => new C.CallbackProperty(() => { const { length, span, keel } = FLIGHT[model.id].shape; return f(length, span, keel); }, false);
+const box = (x, y, z) => new C.Cartesian3(x * VISUAL_SCALE, y * VISUAL_SCALE, z * VISUAL_SCALE);
 const s = VISUAL_SCALE;
 const mat = C.Color.WHITE;
-viewer.entities.add({ position: pos, orientation: ori, box: { dimensions: dim(0.3, 0.2, 0.006), material: mat, outline: true, outlineColor: C.Color.GRAY } });
-viewer.entities.add({ position: pos, orientation: ori, box: { dimensions: dim(0.3, 0.006, 0.04), material: C.Color.ORANGE } });
+viewer.entities.add({ position: pos, orientation: ori, box: { dimensions: dim((l, w) => box(l, w, 0.006)), material: mat, outline: true, outlineColor: C.Color.GRAY } });
+viewer.entities.add({ position: pos, orientation: ori, box: { dimensions: dim((l, w, k) => box(l, 0.006, k)), material: C.Color.ORANGE } });
 
 // --- state ---
 const keys = new Set();
@@ -52,6 +56,8 @@ let place = PLACES[0], origin, enu, state, groundAtLaunch = 0, last = performanc
 
 PLACES.forEach(p => $('place').add(new Option(p.name, p.id)));
 $('place').addEventListener('change', e => { place = PLACES.find(p => p.id === e.target.value); throwPlane(); });
+MODELS.forEach(m => $('model').add(new Option(`${m.name} – ${m.flies}`, m.id)));
+$('model').addEventListener('change', e => { model = MODELS.find(m => m.id === e.target.value); throwPlane(); });
 $('throw').addEventListener('click', throwPlane);
 
 async function groundAt(lon, lat) {
@@ -65,7 +71,10 @@ async function throwPlane() {
   groundAtLaunch = token ? await groundAt(place.lon, place.lat) : 0;
   origin = C.Cartesian3.fromDegrees(place.lon, place.lat, groundAtLaunch);
   enu = C.Transforms.eastNorthUpToFixedFrame(origin);
-  state = launch({ z: groundAtLaunch + place.height, speed: 8, gamma: 0.05, psi: C.Math.toRadians(place.psi) });
+  const f = FLIGHT[model.id];
+  plane = { ...DEFAULT_PLANE, ...f.plane };
+  state = launch({ z: groundAtLaunch + place.height, speed: f.throw.speed, gamma: f.throw.gamma, psi: C.Math.toRadians(place.psi) });
+  $('tip').textContent = model.throw;
   note('');
 }
 
@@ -100,7 +109,7 @@ async function tick(now) {
       const c = C.Cartographic.fromCartesian(toWorld(state));
       ground = viewer.scene.globe.getHeight(c) ?? groundAtLaunch;
     }
-    state = step(state, input, DT, { wind: place.wind, ground });
+    state = step(state, input, DT, { plane, wind: place.wind, ground });
     acc -= DT;
   }
   if (state) {

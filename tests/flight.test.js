@@ -64,3 +64,38 @@ test('step does not mutate its input', () => {
 test('default plane is not mutated by tests', () => {
   assert.equal(DEFAULT_PLANE.mass, 0.005);
 });
+
+import { MODELS } from '../src/models.js';
+import { FLIGHT } from '../src/flightModels.js';
+
+const planeOf = id => ({ ...DEFAULT_PLANE, ...FLIGHT[id].plane });
+const sink = id => { const p = planeOf(id); const t = trim(p); return t.speed / t.glideRatio; };
+
+test('every folded model has flight data', () => {
+  for (const m of MODELS) {
+    assert.ok(FLIGHT[m.id], m.id);
+    assert.ok(FLIGHT[m.id].throw.speed > 0 && FLIGHT[m.id].shape.length > 0);
+  }
+});
+
+test('models fly the way their descriptions say', () => {
+  const speed = id => trim(planeOf(id)).speed;
+  const ratio = id => trim(planeOf(id)).glideRatio;
+  assert.ok(speed('pilen') > speed('nakamura') && speed('nakamura') > speed('glidaren'), 'Pilen fast, Glidaren slow');
+  assert.ok(sink('glidaren') < sink('nakamura') && sink('glidaren') < sink('pilen'), 'Glidaren sinks least');
+  assert.ok(ratio('nakamura') > ratio('pilen') && ratio('nakamura') > ratio('glidaren'), 'Nakamura glides furthest');
+});
+
+test('each model survives its natural throw and lands', () => {
+  for (const m of MODELS) {
+    const f = FLIGHT[m.id];
+    const end = fly(launch({ z: 100, ...f.throw }), {}, 900, { plane: planeOf(m.id) });
+    assert.ok(end.landed, m.id);
+    assert.ok(Math.hypot(end.x, end.y) > 100, `${m.id} flew ${Math.hypot(end.x, end.y)}`);
+  }
+});
+
+test('nakamura turns less sharply than the default plane at full roll', () => {
+  const turn = p => fly(launch({ z: 200, speed: 5 }), { roll: 1 }, 4, { plane: p }).psi;
+  assert.ok(turn(planeOf('nakamura')) < turn(DEFAULT_PLANE));
+});
