@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vikflyg – flygsimulator (prototyp)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.119.0/Build/Cesium/Widgets/widgets.css">
+<style>
+html,body,#globe{margin:0;height:100%;width:100%;overflow:hidden;background:#111;font:14px/1.4 system-ui,sans-serif;color:#fff}
+body{touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hud{position:fixed;left:12px;top:12px;background:#000a;padding:10px 12px;border-radius:8px;max-width:min(92vw,320px)}
+.hud select,.hud button,.hud input{font:inherit;margin:2px 0;max-width:100%}
+.hud dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:0 10px}.hud dt{opacity:.7}.hud dd{margin:0;font-variant-numeric:tabular-nums}
+.hud small{opacity:.7;display:block;margin-top:6px}
+.hud small[hidden]{display:none}
+@media (max-width:700px){.hud{font-size:12px;padding:6px 10px;left:8px;top:8px;max-width:calc(100vw - 16px)}.hud dl{grid-template-columns:repeat(4,auto);gap:0 8px;justify-content:start}}
+details.opts>summary{cursor:pointer;margin-bottom:4px}
+.touch{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:space-between;align-items:flex-end;padding:0 max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));pointer-events:none}
+.touch.on{display:flex}
+#stick{pointer-events:auto;width:140px;height:140px;border-radius:50%;background:#fff3;border:2px solid #fff8;position:relative;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:#fffd;box-shadow:0 2px 6px #0006}
+#throwBig{pointer-events:auto;min-width:96px;min-height:64px;border-radius:32px;border:2px solid #fff8;background:#e8590cdd;color:#fff;font:700 16px system-ui,sans-serif}
+#note{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#000a;padding:6px 12px;border-radius:8px}
+.cesium-viewer-bottom{display:none}
+</style></head><body>
+<div id="globe"></div>
+<div class="hud">
+ <details class="opts" id="opts" open><summary>Inställningar</summary>
+ <label>Plats <select id="place"></select></label><br>
+ <label>Modell <select id="model"></select></label><br>
+ <label>Mål <select id="mode"></select></label><br>
+ <small id="goal"></small>
+ <button id="throw">Kasta (mellanslag)</button>
+ <small id="tip"></small>
+ <small class="kbd">W/S: nos upp/ner · A/D: sväng · mellanslag: kasta igen<br></small>
+ <small>Utan Cesium ion-nyckel: platt jord med OpenStreetMap.
+ <input id="token" placeholder="Cesium ion-token (valfri)" size="28"> ger terräng och 3D-byggnader.</small>
+ </details>
+ <dl><dt>Höjd</dt><dd id="alt">–</dd><dt>Fart</dt><dd id="spd">–</dd><dt>Sträcka</dt><dd id="dst">–</dd><dt>Tid</dt><dd id="tim">–</dd><dt>Till målet</dt><dd id="tgt">–</dd><dt>Rekord</dt><dd id="best">–</dd></dl>
+</div>
+<div class="touch" id="touch" aria-label="Pekstyrning">
+ <div id="stick" role="application" aria-label="Styrspak: dra åt höger eller vänster för att svänga, uppåt för nos upp, neråt för nos ned"><div id="knob"></div></div>
+ <button id="throwBig" type="button">Kasta</button>
+</div>
+<div id="note" hidden></div>
+<script>window.CESIUM_BASE_URL='https://cdn.jsdelivr.net/npm/cesium@1.119.0/Build/Cesium/';</script>
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.119.0/Build/Cesium/Cesium.js"></script>
+<script type="module" src="src/flyg.js"></script>
+</body></html>
