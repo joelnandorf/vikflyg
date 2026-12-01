@@ -20,6 +20,10 @@ ES modules need an HTTP server, so opening `index.html` straight from disk won't
 - The plane is drawn from the folded model itself: `src/airframe.js` turns the opened solid from `engine.js` into polygons (metres, nose at +x), and `src/flyg.js` renders them as a Cesium primitive shaded under a fixed light.
 - `src/flight.js` is the physics (point-mass glider in metres, tested), `src/places.js` the launch spots, `src/flyg.js` the Cesium wiring. The plane is drawn 25x larger than life so it can be seen.
 
+## Redigera med Pages CMS
+
+`.pages.yml` gör att [Pages CMS](https://pagescms.org) kan redigera utkastplatserna (`content/places.json`: koordinater, kasthöjd, vind och mål) utan att röra koden. Öppna repot i Pages CMS och välj *Utkastplatser*. `npm test` kontrollerar att varje mål går att nå.
+
 ## Test
 
 ```bash

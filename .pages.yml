@@ -1,0 +1,28 @@
+# Pages CMS configuration (https://pagescms.org/docs/configuration/)
+content:
+  - name: places
+    label: Utkastplatser
+    type: file
+    path: content/places.json
+    format: json
+    list: true
+    fields:
+      - { name: id, label: Id (unikt, små bokstäver), type: string, required: true }
+      - { name: name, label: Namn, type: string, required: true }
+      - { name: lat, label: Latitud, type: number, required: true }
+      - { name: lon, label: Longitud, type: number, required: true }
+      - { name: height, label: Kasthöjd över marken (m), type: number, required: true }
+      - { name: psi, label: Kastriktning (grader), type: number, required: true }
+      - name: wind
+        label: Vind (m/s)
+        type: object
+        fields:
+          - { name: x, label: Öst, type: number }
+          - { name: y, label: Nord, type: number }
+      - name: target
+        label: Mål för "Träffa målet"
+        type: object
+        fields:
+          - { name: bearing, label: Riktning (grader), type: number, required: true }
+          - { name: dist, label: Avstånd (m), type: number, required: true }
+          - { name: r, label: Radie (m), type: number, required: true }
